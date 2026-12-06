@@ -20,7 +20,9 @@ class AnalyzedClause(BaseModel):
     clause_id: str
     section_title: str
     category: ClauseCategory
-    cuad_category: Optional[str] = Field(default=None, description="Official Berkeley CUAD 41-Taxonomy Clause Label")
+    cuad_category: Optional[str] = Field(default=None, description="Most likely CUAD clause type predicted by the trained model")
+    cuad_labels: List[Dict[str, Any]] = Field(default_factory=list, description="All CUAD clause types above their tuned threshold, with probabilities")
+    classifier_source: Literal["model", "rules"] = "rules"
     original_text: str
     risk_level: RiskLevel
     risk_reasoning: str

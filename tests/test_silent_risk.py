@@ -29,7 +29,7 @@ def test_redliner_health_grade_and_omissions():
 def test_negotiation_talking_points_and_fallbacks():
     sample_text = """
     1. LIMITATION OF LIABILITY.
-    Under no circumstances shall Vendor liability be capped under this Agreement, and Vendor shall have unlimited liability for all damages.
+    Notwithstanding anything to the contrary, the limitations of liability in this Agreement shall not apply, and Vendor shall have unlimited liability for all damages arising under this Agreement.
     """
     report = ContractRedliner.analyze_document(sample_text, title="Liability Test")
     assert report.critical_count >= 1

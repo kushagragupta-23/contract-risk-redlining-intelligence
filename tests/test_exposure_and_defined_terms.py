@@ -67,4 +67,4 @@ def test_full_redliner_cuad_and_exposure_integration():
     assert report.exposure_analysis is not None
     assert report.exposure_analysis["estimated_acv_usd"] == 150000.0
     # CUAD categories present
-    assert any(c.cuad_category == "CUAD_01_CAP_ON_LIABILITY" for c in report.clauses)
+    assert any(c.cuad_category in ("Cap On Liability", "Uncapped Liability") for c in report.clauses)

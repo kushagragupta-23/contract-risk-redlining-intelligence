@@ -264,9 +264,9 @@ document.addEventListener("DOMContentLoaded", () => {
     metricsPanel.style.display = "block";
 
     document.getElementById("sideRiskRating").textContent = report.overall_risk_rating;
-    document.getElementById("sideScore").textContent = `${report.composite_exposure_score}/100`;
+    document.getElementById("sideScore").textContent = `${report.composite_risk_score}/100`;
     document.getElementById("sideClauseCount").textContent = report.total_clauses_analyzed;
-    document.getElementById("sideRiskCount").textContent = report.critical_clauses_count + report.high_risk_clauses_count;
+    document.getElementById("sideRiskCount").textContent = report.critical_count + report.high_count;
 
     const riskBadgeClass = report.overall_risk === "CRITICAL" ? "pill-CRITICAL" :
                           (report.overall_risk === "HIGH" ? "pill-HIGH" : "pill-LOW");
@@ -371,6 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <span class="clause-title">${c.section_title || c.category}</span>
             <span class="domain-tag">${c.category}</span>
+            ${c.classifier_source ? `<span class="badge" style="font-size: 10px;">${c.classifier_source === 'model' ? 'model' : 'rule'} · ${(c.confidence_score ?? 0).toFixed(2)}</span>` : ''}
             ${c.cuad_category ? `<span class="badge" style="font-size: 10px; font-family: monospace; background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3);">${c.cuad_category}</span>` : ''}
           </div>
           <span class="risk-pill pill-${c.risk_level}">${c.risk_level}</span>

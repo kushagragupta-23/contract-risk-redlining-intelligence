@@ -1,0 +1,393 @@
+{
+  "n_train_contracts": 408,
+  "n_test_contracts": 102,
+  "n_train_segments": 58963,
+  "n_test_segments": 11801,
+  "train_seconds": 269.73602639399996,
+  "ms_per_clause": 0.06573532937887065,
+  "micro_precision": 0.5441095890410959,
+  "micro_recall": 0.5978326309452138,
+  "micro_f1": 0.5697074010327022,
+  "macro_f1": 0.5164819975826307,
+  "per_label": [
+    {
+      "label": "Affiliate License-Licensee",
+      "precision": 0.4583333333333333,
+      "recall": 0.3548387096774194,
+      "f1": 0.4,
+      "support": 31,
+      "threshold": 0.800000011920929
+    },
+    {
+      "label": "Affiliate License-Licensor",
+      "precision": 0.3469387755102041,
+      "recall": 0.7727272727272727,
+      "f1": 0.4788732394366197,
+      "support": 22,
+      "threshold": 0.25
+    },
+    {
+      "label": "Anti-Assignment",
+      "precision": 0.801980198019802,
+      "recall": 0.6864406779661016,
+      "f1": 0.7397260273972602,
+      "support": 118,
+      "threshold": 0.8500000238418579
+    },
+    {
+      "label": "Audit Rights",
+      "precision": 0.8035714285714286,
+      "recall": 0.5294117647058824,
+      "f1": 0.6382978723404256,
+      "support": 85,
+      "threshold": 0.949999988079071
+    },
+    {
+      "label": "Cap On Liability",
+      "precision": 0.7840909090909091,
+      "recall": 0.6160714285714286,
+      "f1": 0.69,
+      "support": 112,
+      "threshold": 0.6499999761581421
+    },
+    {
+      "label": "Change Of Control",
+      "precision": 0.375,
+      "recall": 0.45,
+      "f1": 0.4090909090909091,
+      "support": 60,
+      "threshold": 0.550000011920929
+    },
+    {
+      "label": "Competitive Restriction Exception",
+      "precision": 0.27419354838709675,
+      "recall": 0.6071428571428571,
+      "f1": 0.37777777777777777,
+      "support": 28,
+      "threshold": 0.30000001192092896
+    },
+    {
+      "label": "Covenant Not To Sue",
+      "precision": 0.5614035087719298,
+      "recall": 0.7441860465116279,
+      "f1": 0.64,
+      "support": 43,
+      "threshold": 0.800000011920929
+    },
+    {
+      "label": "Exclusivity",
+      "precision": 0.40540540540540543,
+      "recall": 0.6081081081081081,
+      "f1": 0.4864864864864865,
+      "support": 74,
+      "threshold": 0.6499999761581421
+    },
+    {
+      "label": "Governing Law",
+      "precision": 0.8842105263157894,
+      "recall": 0.9333333333333333,
+      "f1": 0.9081081081081082,
+      "support": 90,
+      "threshold": 0.8500000238418579
+    },
+    {
+      "label": "Insurance",
+      "precision": 0.49645390070921985,
+      "recall": 0.8641975308641975,
+      "f1": 0.6306306306306306,
+      "support": 81,
+      "threshold": 0.75
+    },
+    {
+      "label": "Ip Ownership Assignment",
+      "precision": 0.7407407407407407,
+      "recall": 0.3225806451612903,
+      "f1": 0.449438202247191,
+      "support": 62,
+      "threshold": 0.949999988079071
+    },
+    {
+      "label": "Irrevocable Or Perpetual License",
+      "precision": 0.7142857142857143,
+      "recall": 0.625,
+      "f1": 0.6666666666666666,
+      "support": 24,
+      "threshold": 0.949999988079071
+    },
+    {
+      "label": "Joint Ip Ownership",
+      "precision": 0.375,
+      "recall": 0.75,
+      "f1": 0.5,
+      "support": 12,
+      "threshold": 0.6000000238418579
+    },
+    {
+      "label": "License Grant",
+      "precision": 0.7931034482758621,
+      "recall": 0.6388888888888888,
+      "f1": 0.7076923076923077,
+      "support": 144,
+      "threshold": 0.8999999761581421
+    },
+    {
+      "label": "Liquidated Damages",
+      "precision": 0.5714285714285714,
+      "recall": 0.48,
+      "f1": 0.5217391304347826,
+      "support": 25,
+      "threshold": 0.699999988079071
+    },
+    {
+      "label": "Minimum Commitment",
+      "precision": 0.5813953488372093,
+      "recall": 0.2717391304347826,
+      "f1": 0.37037037037037035,
+      "support": 92,
+      "threshold": 0.8999999761581421
+    },
+    {
+      "label": "Most Favored Nation",
+      "precision": 0.4,
+      "recall": 0.6666666666666666,
+      "f1": 0.5,
+      "support": 3,
+      "threshold": 0.20000000298023224
+    },
+    {
+      "label": "No-Solicit Of Customers",
+      "precision": 0.2647058823529412,
+      "recall": 0.6428571428571429,
+      "f1": 0.375,
+      "support": 14,
+      "threshold": 0.30000001192092896
+    },
+    {
+      "label": "No-Solicit Of Employees",
+      "precision": 0.3888888888888889,
+      "recall": 0.7368421052631579,
+      "f1": 0.509090909090909,
+      "support": 19,
+      "threshold": 0.5
+    },
+    {
+      "label": "Non-Compete",
+      "precision": 0.4639175257731959,
+      "recall": 0.7627118644067796,
+      "f1": 0.5769230769230769,
+      "support": 59,
+      "threshold": 0.44999998807907104
+    },
+    {
+      "label": "Non-Disparagement",
+      "precision": 0.5,
+      "recall": 0.09090909090909091,
+      "f1": 0.15384615384615385,
+      "support": 11,
+      "threshold": 0.6499999761581421
+    },
+    {
+      "label": "Non-Transferable License",
+      "precision": 0.76,
+      "recall": 0.4222222222222222,
+      "f1": 0.5428571428571428,
+      "support": 45,
+      "threshold": 0.8999999761581421
+    },
+    {
+      "label": "Notice Period To Terminate Renewal",
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1": 0.7272727272727273,
+      "support": 18,
+      "threshold": 0.949999988079071
+    },
+    {
+      "label": "Post-Termination Services",
+      "precision": 0.32926829268292684,
+      "recall": 0.38028169014084506,
+      "f1": 0.35294117647058826,
+      "support": 71,
+      "threshold": 0.75
+    },
+    {
+      "label": "Price Restrictions",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0,
+      "threshold": 0.20000000298023224
+    },
+    {
+      "label": "Renewal Term",
+      "precision": 0.75,
+      "recall": 0.8,
+      "f1": 0.7741935483870968,
+      "support": 30,
+      "threshold": 0.949999988079071
+    },
+    {
+      "label": "Revenue/Profit Sharing",
+      "precision": 0.5229357798165137,
+      "recall": 0.5588235294117647,
+      "f1": 0.5402843601895735,
+      "support": 102,
+      "threshold": 0.75
+    },
+    {
+      "label": "Rofr/Rofo/Rofn",
+      "precision": 0.4268292682926829,
+      "recall": 0.660377358490566,
+      "f1": 0.5185185185185185,
+      "support": 53,
+      "threshold": 0.5
+    },
+    {
+      "label": "Source Code Escrow",
+      "precision": 0.8333333333333334,
+      "recall": 0.7142857142857143,
+      "f1": 0.7692307692307693,
+      "support": 7,
+      "threshold": 0.6000000238418579
+    },
+    {
+      "label": "Termination For Convenience",
+      "precision": 0.3902439024390244,
+      "recall": 0.7619047619047619,
+      "f1": 0.5161290322580645,
+      "support": 42,
+      "threshold": 0.8500000238418579
+    },
+    {
+      "label": "Third Party Beneficiary",
+      "precision": 0.38461538461538464,
+      "recall": 0.5,
+      "f1": 0.43478260869565216,
+      "support": 10,
+      "threshold": 0.8500000238418579
+    },
+    {
+      "label": "Uncapped Liability",
+      "precision": 0.4782608695652174,
+      "recall": 0.6875,
+      "f1": 0.5641025641025641,
+      "support": 16,
+      "threshold": 0.8999999761581421
+    },
+    {
+      "label": "Unlimited/All-You-Can-Eat-License",
+      "precision": 1.0,
+      "recall": 0.1,
+      "f1": 0.18181818181818182,
+      "support": 10,
+      "threshold": 0.25
+    },
+    {
+      "label": "Volume Restriction",
+      "precision": 0.2641509433962264,
+      "recall": 0.4827586206896552,
+      "f1": 0.34146341463414637,
+      "support": 29,
+      "threshold": 0.3499999940395355
+    },
+    {
+      "label": "Warranty Duration",
+      "precision": 0.8181818181818182,
+      "recall": 0.47368421052631576,
+      "f1": 0.6,
+      "support": 19,
+      "threshold": 0.800000011920929
+    }
+  ],
+  "rules_vs_model": [
+    {
+      "category": "LIMITATION_OF_LIABILITY",
+      "cuad_types": [
+        "Cap On Liability",
+        "Uncapped Liability"
+      ],
+      "support": 112,
+      "rules": {
+        "precision": 0.636,
+        "recall": 0.312,
+        "f1": 0.419
+      },
+      "model": {
+        "precision": 0.784,
+        "recall": 0.616,
+        "f1": 0.69
+      }
+    },
+    {
+      "category": "GOVERNING_LAW",
+      "cuad_types": [
+        "Governing Law"
+      ],
+      "support": 90,
+      "rules": {
+        "precision": 0.11,
+        "recall": 0.667,
+        "f1": 0.189
+      },
+      "model": {
+        "precision": 0.884,
+        "recall": 0.933,
+        "f1": 0.908
+      }
+    },
+    {
+      "category": "TERMINATION",
+      "cuad_types": [
+        "Termination For Convenience"
+      ],
+      "support": 42,
+      "rules": {
+        "precision": 0.045,
+        "recall": 0.762,
+        "f1": 0.084
+      },
+      "model": {
+        "precision": 0.39,
+        "recall": 0.762,
+        "f1": 0.516
+      }
+    },
+    {
+      "category": "INTELLECTUAL_PROPERTY",
+      "cuad_types": [
+        "Ip Ownership Assignment",
+        "Joint Ip Ownership"
+      ],
+      "support": 71,
+      "rules": {
+        "precision": 0.042,
+        "recall": 0.169,
+        "f1": 0.068
+      },
+      "model": {
+        "precision": 0.571,
+        "recall": 0.394,
+        "f1": 0.467
+      }
+    },
+    {
+      "category": "NON_SOLICITATION",
+      "cuad_types": [
+        "No-Solicit Of Employees",
+        "No-Solicit Of Customers",
+        "Non-Compete"
+      ],
+      "support": 80,
+      "rules": {
+        "precision": 0.261,
+        "recall": 0.075,
+        "f1": 0.117
+      },
+      "model": {
+        "precision": 0.504,
+        "recall": 0.713,
+        "f1": 0.591
+      }
+    }
+  ]
+}

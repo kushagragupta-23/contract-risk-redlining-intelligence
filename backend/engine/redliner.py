@@ -17,22 +17,9 @@ class ContractRedliner:
     """
     Evaluates segmented contract clauses against active negotiating playbook rules.
     Runs silent risk omission scanning, fallback hierarchy generation, health grading,
-    CUAD taxonomy tagging, defined terms integrity auditing, and financial exposure calculations.
+    CUAD clause-type tagging (trained model), defined terms integrity auditing, and financial exposure calculations.
     """
 
-    CUAD_TAXONOMY_MAP: Dict[str, str] = {
-        "LIMITATION_OF_LIABILITY": "CUAD_01_CAP_ON_LIABILITY",
-        "INDEMNIFICATION": "CUAD_04_INDEMNIFICATION",
-        "TERMINATION": "CUAD_20_TERMINATION_FOR_CONVENIENCE",
-        "INTELLECTUAL_PROPERTY": "CUAD_15_IP_OWNERSHIP_ASSIGNMENT",
-        "CONFIDENTIALITY": "CUAD_12_CONFIDENTIALITY_RESTRICTIONS",
-        "GOVERNING_LAW": "CUAD_03_GOVERNING_LAW_AND_VENUE",
-        "NON_SOLICITATION": "CUAD_18_NON_SOLICITATION_OF_EMPLOYEES",
-        "WARRANTY_DISCLAIMER": "CUAD_38_WARRANTY_DISCLAIMER",
-        "DATA_PRIVACY_SECURITY": "CUAD_10_DATA_SECURITY_AND_PRIVACY",
-        "AUDIT_RIGHTS": "CUAD_07_AUDIT_RIGHTS",
-        "GENERAL": "CUAD_41_GENERAL_PROVISIONS",
-    }
 
     @classmethod
     def analyze_document(
@@ -71,7 +58,8 @@ class ContractRedliner:
             else:
                 acceptable_count += 1
 
-            cuad_tag = cls.CUAD_TAXONOMY_MAP.get(cat, "CUAD_41_GENERAL_PROVISIONS")
+            cuad_labels = item.get("cuad_labels", [])
+            cuad_tag = cuad_labels[0]["label"] if cuad_labels else None
 
             analyzed_clauses.append(AnalyzedClause(
                 clause_id=cid,
@@ -86,7 +74,9 @@ class ContractRedliner:
                 compromise_fallback=eval_res.get("compromise_fallback"),
                 walkaway_threshold=eval_res.get("walkaway_threshold"),
                 talking_points=eval_res.get("talking_points", []),
-                confidence_score=item["confidence"]
+                confidence_score=item["confidence"],
+                classifier_source=item.get("source", "rules"),
+                cuad_labels=cuad_labels,
             ))
 
         # Scan for Missing Essential Protections (Silent Risks)

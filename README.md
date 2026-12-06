@@ -11,134 +11,194 @@ pinned: false
 license: mit
 ---
 
-# 📜 ContractRisk AI — Autonomous Contract Intelligence & Automated Redlining Platform
-> **Enterprise LegalTech Solution for Contract Vulnerability Detection, CUAD 41-Taxonomy Tagging, Silent Risk Auditing, Balance Sheet Liability Exposure Calculation, and Automated DOCX Redlining.**
+<div align="center">
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=flat&logo=python)](https://python.org)
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Live%20Demo-ffd21e.svg?style=flat&logo=huggingface)](https://huggingface.co/spaces/kushagragupta1998/contract-risk-redlining-intelligence)
-[![python-docx](https://img.shields.io/badge/python--docx-1.1+-blue.svg?style=flat)](https://python-docx.readthedocs.io/)
-[![Tests Passing](https://img.shields.io/badge/pytest-19%2F19%20Passing-brightgreen.svg?style=flat&logo=pytest)](https://pytest.org)
+# 📜 Contract Risk Redlining
 
-> 🚀 **Live Interactive Demo:** [huggingface.co/spaces/kushagragupta1998/contract-risk-redlining-intelligence](https://huggingface.co/spaces/kushagragupta1998/contract-risk-redlining-intelligence)
+**Reads a commercial contract, finds each clause type with a model trained on 510 lawyer-labelled contracts, scores the risk against a negotiation playbook, and writes a redlined Word document.**
 
-[![CUAD Benchmark](https://img.shields.io/badge/CUAD-41--Taxonomy%20Aligned-indigo.svg?style=flat)](https://www.atticusprojectai.org/cuad)
+[![CI](https://github.com/kushagragupta-23/contract-risk-redlining-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/kushagragupta-23/contract-risk-redlining-intelligence/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3b82f6.svg?logo=python&logoColor=white)](https://python.org)
+[![Dataset: CUAD](https://img.shields.io/badge/Dataset-CUAD%20v1-7c3aed.svg)](https://www.atticusprojectai.org/cuad)
+[![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-f7931e.svg?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 
----
+[Results](results/cuad_clause_eval.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) · [API](#api)
 
-## 📌 Executive Summary
-Reviewing Non-Disclosure Agreements (NDAs), Master Service Agreements (MSAs), SaaS agreements, and vendor contracts often requires days of senior legal counsel time. Slipping an **uncapped liability clause**, **broad indemnification**, **asymmetric indirect damage waivers**, or **omitting essential statutory protections** can lead to catastrophic financial liabilities.
+</div>
 
-**ContractRisk AI** automates commercial contract analysis by parsing agreement clauses, benchmarking them against customizable **Corporate Legal Playbooks** (Vendor Balanced, Buyer Defensive, Healthcare HIPAA/DPA), scoring composite risk, scanning for **silent omissions**, assessing **defined terms integrity**, calculating **financial balance sheet exposure vs ACV**, and automatically generating **standard redlined replacements and downloadable `.docx` contracts**.
+![Dashboard: a contract audited with a grade, missing protections and suggested redlines](assets/ss-dashboard.png)
 
----
+## In 30 seconds
 
-## 🏗️ System Architecture
+- **Problem.** Lawyers spend hours finding the risky clauses in a contract: uncapped liability, one-sided termination, non-competes, IP assignment.
+- **Approach.** A machine-learning model trained on **CUAD** (510 real contracts where lawyers highlighted 41 clause types) tags every clause with its type and a real probability. A rule playbook then rates each clause, suggests a redline, and the app exports a marked-up `.docx`.
+- **Proof.** Measured on **102 contracts the model never saw**, against the lawyers' labels.
+- **Honest result.** The model beats the old keyword rules on every clause type both cover, for example **governing law F1 0.19 → 0.91**. Across all 36 types it reaches micro-F1 **0.57**. Rare clause types are still weak, and that is shown, not hidden.
+
+## Old keyword rules vs trained model
+
+F1 on 102 unseen CUAD contracts (higher is better). Same paragraphs, same lawyer labels.
+
+| Clause type | Test paragraphs | Keyword rules | Trained model |
+|---|---|---|---|
+| Limitation Of Liability | 112 | 0.42 | **0.69** |
+| Governing Law | 90 | 0.19 | **0.91** |
+| Termination | 42 | 0.08 | **0.52** |
+| Intellectual Property | 71 | 0.07 | **0.47** |
+| Non Solicitation | 80 | 0.12 | **0.59** |
+
+<details>
+<summary><b>Why were the keyword rules so bad?</b></summary>
+
+The rule for governing law fired on any paragraph containing "jurisdiction", "venue" or "arbitration", so 89% of its hits were wrong. The termination rule fired on the word "termination", which appears all over a contract. Every rule match was also reported with a made-up confidence of 0.96. The model learns which words actually separate clause types from lawyer labels, and its confidence is a real probability.
+</details>
+
+<details>
+<summary><b>All 36 clause types: precision, recall, F1</b></summary>
+
+Micro F1 **0.570** · Macro F1 **0.516** · 11,801 test paragraphs from 102 contracts.
+
+| Clause type | Precision | Recall | F1 | Test paragraphs |
+|---|---|---|---|---|
+| Governing Law | 0.88 | 0.93 | 0.91 | 90 |
+| Renewal Term | 0.75 | 0.80 | 0.77 | 30 |
+| Source Code Escrow | 0.83 | 0.71 | 0.77 | 7 |
+| Anti-Assignment | 0.80 | 0.69 | 0.74 | 118 |
+| Notice Period To Terminate Renewal | 0.80 | 0.67 | 0.73 | 18 |
+| License Grant | 0.79 | 0.64 | 0.71 | 144 |
+| Cap On Liability | 0.78 | 0.62 | 0.69 | 112 |
+| Irrevocable Or Perpetual License | 0.71 | 0.62 | 0.67 | 24 |
+| Covenant Not To Sue | 0.56 | 0.74 | 0.64 | 43 |
+| Audit Rights | 0.80 | 0.53 | 0.64 | 85 |
+| Insurance | 0.50 | 0.86 | 0.63 | 81 |
+| Warranty Duration | 0.82 | 0.47 | 0.60 | 19 |
+| Non-Compete | 0.46 | 0.76 | 0.58 | 59 |
+| Uncapped Liability | 0.48 | 0.69 | 0.56 | 16 |
+| Non-Transferable License | 0.76 | 0.42 | 0.54 | 45 |
+| Revenue/Profit Sharing | 0.52 | 0.56 | 0.54 | 102 |
+| Liquidated Damages | 0.57 | 0.48 | 0.52 | 25 |
+| Rofr/Rofo/Rofn | 0.43 | 0.66 | 0.52 | 53 |
+| Termination For Convenience | 0.39 | 0.76 | 0.52 | 42 |
+| No-Solicit Of Employees | 0.39 | 0.74 | 0.51 | 19 |
+| Joint Ip Ownership | 0.38 | 0.75 | 0.50 | 12 |
+| Most Favored Nation | 0.40 | 0.67 | 0.50 | 3 |
+| Exclusivity | 0.41 | 0.61 | 0.49 | 74 |
+| Affiliate License-Licensor | 0.35 | 0.77 | 0.48 | 22 |
+| Ip Ownership Assignment | 0.74 | 0.32 | 0.45 | 62 |
+| Third Party Beneficiary | 0.38 | 0.50 | 0.43 | 10 |
+| Change Of Control | 0.38 | 0.45 | 0.41 | 60 |
+| Affiliate License-Licensee | 0.46 | 0.35 | 0.40 | 31 |
+| Competitive Restriction Exception | 0.27 | 0.61 | 0.38 | 28 |
+| No-Solicit Of Customers | 0.26 | 0.64 | 0.38 | 14 |
+| Minimum Commitment | 0.58 | 0.27 | 0.37 | 92 |
+| Post-Termination Services | 0.33 | 0.38 | 0.35 | 71 |
+| Volume Restriction | 0.26 | 0.48 | 0.34 | 29 |
+| Unlimited/All-You-Can-Eat-License | 1.00 | 0.10 | 0.18 | 10 |
+| Non-Disparagement | 0.50 | 0.09 | 0.15 | 11 |
+| Price Restrictions | 0.00 | 0.00 | 0.00 | 0 |
+
+Strongest: governing law, renewal terms, anti-assignment, license grants. Weakest: types with very few examples (non-disparagement, price restrictions, "all-you-can-eat" licenses).
+</details>
+
+## How it works
+
+![Architecture: CUAD training pipeline, clause-type model, playbook scoring, redlined report, evaluation](assets/architecture.png)
+
+<details>
+<summary><b>Click for the step-by-step flow (interactive diagram)</b></summary>
 
 ```mermaid
-flowchart TD
-    Doc["Inbound Agreement (.docx, .pdf, .txt)"] --> Seg["Clause Segmenter & CUAD 41-Taxonomy Classifier"]
-    
-    subgraph Multi-Tier Legal Intelligence Engine
-        Seg --> Core["8-Category Playbook Benchmark (Vendor / Buyer / Healthcare)"]
-        Doc --> Silent["Silent Risk Scanner (GDPR DPA, SOC 2, Survival, Force Majeure)"]
-        Doc --> DefTerms["Defined Terms Analyzer (Orphaned Terms & Dead Definitions)"]
-        Doc --> Exposure["Financial Exposure Calculator (ACV Multiplier & Balance Sheet Risk)"]
-        Scraper["BeautifulSoup4 Scraper (Legal Gazettes & Model Terms)"] --> Core
+flowchart LR
+    subgraph Training ["Training (offline)"]
+        C["CUAD: 510 contracts<br/>lawyer highlights"] --> S["Split into paragraphs<br/>+ labels"]
+        S --> M["TF-IDF + logistic regression<br/>one per clause type"]
+        M --> T["Thresholds tuned on<br/>held-out contracts"]
     end
-    
-    Core --> Synthesis["Audit Synthesis & Health Grader (Grade A / B / C / D / F)"]
-    Silent --> Synthesis
-    DefTerms --> Synthesis
-    Exposure --> Synthesis
-    
-    Synthesis --> UI["Interactive Legal Dashboard / REST API"]
-    Synthesis --> DocxOut["Automated Word (.docx) Redline (Track Changes & Advisory Memo)"]
+    subgraph Review ["Reviewing a contract (online)"]
+        D["Contract<br/>.docx / .pdf / .txt"] --> X["Clause splitter"]
+        X --> Y{"Clause-type model<br/>36 types + probability"}
+        Y -->|"type CUAD doesn't cover"| R["Keyword rule"]
+        Y --> P["Playbook risk scoring"]
+        R --> P
+        P --> O["Grade A-F, redlines,<br/>.docx export"]
+    end
+    T -.->|"models/ (5 MB)"| Y
 ```
+</details>
 
----
+![Clause-by-clause review: each clause shows its type, who decided (model or rule), the confidence and the CUAD label](assets/ss-clause-review.png)
 
-## 🔬 Core Architectural Innovations
+## Interview corner
 
-### 1. Berkeley CUAD 41-Taxonomy Clause Mapping
-Every extracted clause is classified into standard Atticus Project / Berkeley Law CUAD taxonomy labels:
-* `CUAD_01_CAP_ON_LIABILITY`: Limitation of Liability & Dollar Thresholds
-* `CUAD_04_INDEMNIFICATION`: Third-party defense & hold harmless covenants
-* `CUAD_15_IP_OWNERSHIP_ASSIGNMENT`: Work-for-hire, preexisting background IP, and assignability
-* `CUAD_12_CONFIDENTIALITY_RESTRICTIONS`: Trade secrets, exclusions, and disclosure limits
-* `CUAD_20_TERMINATION_FOR_CONVENIENCE`: At-will cancellation rights and cure windows
-* `CUAD_18_NON_SOLICITATION_OF_EMPLOYEES`: Post-term hiring covenants and recruiter safe-harbors
-* `CUAD_03_GOVERNING_LAW_AND_VENUE`: Jurisdictional venue selection and arbitration rules
-* `CUAD_07_AUDIT_RIGHTS` & `CUAD_10_DATA_SECURITY_AND_PRIVACY`: SOC 2 compliance and security audits
+<details><summary><b>Why a classical model (TF-IDF + logistic regression) and not a large language model?</b></summary>
 
-### 2. Silent Risk & Omission Scanner (`SilentRiskScanner`)
-In enterprise paper, the greatest risk is often **what is omitted**:
-1. **GDPR DPA & 72-Hour Security Breach Notification**: Missing mandatory notice clauses for cybersecurity incidents.
-2. **Annual Security & SOC 2 Audit Rights**: Absence of verification rights over vendor controls.
-3. **Post-Termination Confidentiality Survival**: Failing to mandate perpetual survival for trade secrets and 5 years for proprietary data.
-4. **Balanced Force Majeure**: Omission of prompt written notice and accrued payment carve-outs.
-5. **Governing Law & Neutral Venue**: Missing forum selection preventing multi-state litigation.
+It is the baseline every other choice has to beat. It trains in about 4.5 minutes on a laptop, runs in 0.07 ms per clause, is free, keeps contracts private, and its weights can be inspected word by word. CUAD's own paper reports that even large fine-tuned transformers find this task hard; the next step is to compare a small transformer or an LLM against these exact numbers.
+</details>
 
-### 3. Defined Terms Consistency & Drafting Integrity (`DefinedTermsAnalyzer`)
-Scans contracts for common drafting defects:
-* **Orphaned Defined Terms**: Multi-word proper nouns capitalized throughout operative clauses without Section 1 definitions.
-* **Dead Definitions**: Terms formally defined in Section 1 that are never utilized in operative clauses.
-* Outputs a normalized **Drafting Consistency Health Score (0–100%)** with specific drafting remedies.
+<details><summary><b>How did you avoid fooling yourself on the test set?</b></summary>
 
-### 4. Quantitative Balance Sheet Exposure Calculator (`ExposureCalculator`)
-Calculates balance sheet risk against Annual Contract Value (ACV, e.g. \$100,000 USD):
-* **Direct Liability Multiplier**: Standard 1.0x ACV vs 2.0x–3.0x ACV vs **`UNCAPPED`** (exposing 100% of corporate equity).
-* **Consequential Damages Posture**: Evaluates mutual waiver vs unilateral counterparty exclusion.
-* **Super-Cap Carveouts**: Assesses uncapped IP indemnification or data breach carve-outs.
-* **CFO Advisory Memo & Insurance Requirements**: Specifies necessary insurance backing (e.g., *\$10M Tech E&O Umbrella*).
+The official CUAD split keeps whole contracts apart (408 train, 102 test), so no contract leaks between them. Thresholds were tuned on 80 training contracts held out from fitting. The test set was used once, at the end, and the numbers in this README come from that single run.
+</details>
 
-### 5. 3-Tier Negotiation Fallback Hierarchy & Counsel Talking Points
-For every flagged clause, provides:
-* **Primary Preferred Language**: Market-standard position for initial round.
-* **Secondary Compromise Fallback**: Balanced compromise position for second-round redlines.
-* **Walk-Away Boundary**: Non-negotiable line requiring executive deal rejection.
-* **Counsel Talking Points**: 2-3 persuasive talking points attorneys can copy directly into emails to counterparty counsel.
+<details><summary><b>Why one threshold per clause type?</b></summary>
 
----
+The types are very unbalanced: 682 training paragraphs for license grants, 26 for price restrictions. One global cut-off would ignore rare types or flood common ones. Tuning per type for F1 on held-out contracts fixed that.
+</details>
 
-## 💼 Resume Bullet Points (Copy & Paste Ready)
+<details><summary><b>Why are rules still in the code?</b></summary>
 
-* **Accomplished** automated commercial contract risk auditing and redlining, **as measured by** an 85% reduction in contract review cycle time and 100% detection rate on high-liability clauses, **by engineering** an autonomous LegalTech engine in **FastAPI**, **python-docx**, and **BeautifulSoup4**.
-* **Constructed** a multi-tier legal audit framework integrating Berkeley **CUAD 41-taxonomy** classification, **silent risk omission detection** (GDPR/SOC 2), and **defined terms consistency scanning**.
-* **Engineered** a quantitative financial exposure calculator benchmarking liability caps against Annual Contract Value (ACV) to assess balance sheet exposure, super-cap multiples, and insurance underwriting requirements.
-* **Built** automated Word (`.docx`) redline generation with strikethrough tracked changes, fallback hierarchy strategies, and counsel talking points.
+CUAD has no labels for indemnification, confidentiality or warranty disclaimers, so there is no data to train on. For those three, the old rules still apply, and every clause says whether the model or a rule decided.
+</details>
 
----
+More questions, a 60-second pitch and the limitations: **[docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md)**.
 
-## 🚀 Quickstart
+## Run it
 
-### 1. Install Dependencies
 ```bash
+git clone https://github.com/kushagragupta-23/contract-risk-redlining-intelligence
+cd contract-risk-redlining-intelligence
 pip install -r requirements.txt
+
+pytest                          # 26 tests, including the shipped model and its published scores
+python run.py                   # web dashboard at http://127.0.0.1:8002 (API docs at /docs)
+python -m ml.train_clause_model # retrain on CUAD (downloads 18 MB once, ~5 min on a CPU)
 ```
 
-### 2. Run Test Suite (19/19 Tests Passing)
-```bash
-pytest
+## API
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| `POST` | `/api/v1/analyze` | Audit contract text or a sample: per-clause type, model confidence, CUAD labels, risk, redlines |
+| `POST` | `/api/v1/upload-contract` | Same for an uploaded `.docx`, `.pdf` or `.txt` |
+| `GET` | `/api/v1/export-docx/{contract_id}` | Download the redlined Word document |
+| `GET` | `/api/v1/playbook/profiles` | Negotiation postures: vendor balanced, buyer defensive, healthcare |
+| `POST` | `/api/v1/playbook/custom-rule` | Add a rule to the active playbook |
+| `GET` | `/api/v1/health` | Status |
+
+## Project structure
+
+```
+ml/cuad_dataset.py              download CUAD (SHA-256 checked), split into paragraphs, label them
+ml/train_clause_model.py        train, tune thresholds, evaluate vs rules, write models/ and results/
+backend/engine/cuad_model.py    load the model (plain arrays, no pickle) and predict
+backend/engine/clause_classifier.py  clause splitter; model first, rules only for uncovered types
+backend/engine/redliner.py      playbook scoring, redlines, grade
+backend/engine/*                missing-clause scanner, exposure calculator, defined terms, .docx export
+results/cuad_clause_eval.md     full evaluation report
+tests/                          26 tests (CI on every push)
 ```
 
-### 3. Launch Server & Web Dashboard
-```bash
-python run.py
-```
-Or double-click `run.bat` on Windows.  
-Access the web dashboard at `http://127.0.0.1:8002` or the Gradio interface at `http://127.0.0.1:7862`.
+## Built with
 
----
+`Python` · `scikit-learn` · `NumPy` · `CUAD` · `FastAPI` · `Gradio` · `python-docx` · `pypdf` · `pytest` · `ruff` · `GitHub Actions`
 
-## 🔌 API Reference
+## Limitations and next steps
 
-- `GET /api/v1/health` — System status, active playbook profile, and scraped rules count
-- `GET /api/v1/playbook/profiles` — List available negotiation postures (*Vendor Balanced*, *Buyer Defensive*, *Healthcare*)
-- `POST /api/v1/playbook/profiles/{id}/activate` — Switch active negotiation posture
-- `POST /api/v1/playbook/scrape` — Trigger BeautifulSoup4 online legal scraper to update rules
-- `POST /api/v1/playbook/custom-rule` — Inject custom legal rules into the active playbook
-- `GET /api/v1/samples` — Available sample commercial agreements
-- `POST /api/v1/analyze` — Audit contract text, calculate composite risk, and generate redlines
-- `POST /api/v1/upload-contract` — Upload Word (`.docx`), PDF, or text files for instant auditing
-- `GET /api/v1/export-docx/{contract_id}` — Download redlined Word (.docx) document with tracked changes
+- Micro-F1 0.57 leaves room: a fine-tuned legal transformer (e.g. Legal-BERT) is the next experiment, measured on the same split.
+- Rare clause types (fewer than ~50 training paragraphs) are unreliable.
+- The playbook risk rules are hand-written; they decide CRITICAL/HIGH and have not been validated against lawyer judgements.
+- Indemnification, confidentiality and warranty disclaimers have no CUAD labels, so they still rely on keyword rules.
+
+## License
+
+MIT © [Kushagra Gupta](https://github.com/kushagragupta-23). CUAD v1 is © The Atticus Project, CC BY 4.0 (downloaded at training time; the trained weights are included).

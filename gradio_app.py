@@ -56,6 +56,7 @@ def audit_contract(contract_text, doc_title):
 
             clauses_md_list.append(f"""
 ### {c.section_title} [{c.category.replace('_', ' ')}] — {badge}
+**Detected by**: {"trained CUAD model" if c.classifier_source == "model" else "keyword rule"} · confidence {c.confidence_score:.2f}{" · CUAD types: " + ", ".join(f"{x['label']} ({x['probability']:.2f})" for x in c.cuad_labels) if c.cuad_labels else ""}  
 **Finding**: {c.risk_reasoning}  
 {f"**Playbook Rule**: *{c.playbook_rule_violated}*" if c.playbook_rule_violated else ""}  
 {diff_view}
@@ -91,7 +92,7 @@ def load_sample(name):
 with gr.Blocks(title="ContractRisk AI | Legal Redlining") as demo:
     gr.Markdown("""
     # 📜 Enterprise Contract Risk Intelligence & Automated Redlining
-    > **AI LegalTech Engine for Commercial Contract Auditing, Silent Risk Detection & DOCX Redlining**  
+    > **Clause types are detected by a model trained on CUAD (510 contracts labelled by lawyers); a rule-based playbook then scores risk and drafts redlines.**  
     *Author: Kushagra Gupta · [GitHub Code](https://github.com/kushagragupta-23/contract-risk-redlining-intelligence) · [Portfolio](https://kushagragupta-23.github.io)*
     """)
 
