@@ -1,16 +1,3 @@
----
-title: Contract Risk Redlining Intelligence
-emoji: 📜
-colorFrom: yellow
-colorTo: red
-sdk: gradio
-sdk_version: 5.20.0
-python_version: "3.10"
-app_file: app.py
-pinned: false
-license: mit
----
-
 <div align="center">
 
 # 📜 Contract Risk Redlining
@@ -22,11 +9,12 @@ license: mit
 [![Dataset: CUAD](https://img.shields.io/badge/Dataset-CUAD%20v1-7c3aed.svg)](https://www.atticusprojectai.org/cuad)
 [![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-f7931e.svg?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 
-[Results](results/cuad_clause_eval.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) · [API](#api)
+**[Demo](#demo)** · **[Results](#results)** · **[How it works](#how-it-works)** · **[Quick start](#quick-start)** · **[Interview Q&A](#interview-corner)** · [Full evaluation](results/cuad_clause_eval.md) · [Interview guide](docs/INTERVIEW_GUIDE.md)
 
 </div>
 
-![Dashboard: a contract audited with a grade, missing protections and suggested redlines](assets/ss-dashboard.png)
+<a id="demo"></a>
+<p align="center"><img src="assets/demo.gif" alt="Demo: pick a sample agreement, audit it, and scroll through the grade, missing protections and suggested redlines" width="900"></p>
 
 ## In 30 seconds
 
@@ -35,7 +23,10 @@ license: mit
 - **Proof.** Measured on **102 contracts the model never saw**, against the lawyers' labels.
 - **Honest result.** The model beats the old keyword rules on every clause type both cover, for example **governing law F1 0.19 → 0.91**. Across all 36 types it reaches micro-F1 **0.57**. Rare clause types are still weak, and that is shown, not hidden.
 
-## Old keyword rules vs trained model
+## Results
+
+![Keyword rules vs trained model, F1 per clause type on 102 unseen contracts: governing law 0.19 to 0.91, liability caps 0.42 to 0.69, non-compete 0.12 to 0.59, termination 0.08 to 0.52, IP ownership 0.07 to 0.47](assets/results.png)
+
 
 F1 on 102 unseen CUAD contracts (higher is better). Same paragraphs, same lawyer labels.
 
@@ -128,6 +119,25 @@ flowchart LR
 
 ![Clause-by-clause review: each clause shows its type, who decided (model or rule), the confidence and the CUAD label](assets/ss-clause-review.png)
 
+## Quick start
+
+```bash
+git clone https://github.com/kushagragupta-23/contract-risk-redlining-intelligence && cd contract-risk-redlining-intelligence
+pip install -r requirements.txt
+python run.py      # dashboard at http://127.0.0.1:8002 (API docs at /docs)
+```
+
+<details>
+<summary><b>More commands: tests and retraining</b></summary>
+
+```bash
+pytest                          # 26 tests, including the shipped model and its published scores
+python -m ml.train_clause_model # retrain on CUAD (downloads 18 MB once, ~5 min on a CPU)
+```
+</details>
+
+![Dashboard: a contract audited with a grade, missing protections and suggested redlines](assets/ss-dashboard.png)
+
 ## Interview corner
 
 <details><summary><b>Why a classical model (TF-IDF + logistic regression) and not a large language model?</b></summary>
@@ -152,19 +162,10 @@ CUAD has no labels for indemnification, confidentiality or warranty disclaimers,
 
 More questions, a 60-second pitch and the limitations: **[docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md)**.
 
-## Run it
+## API and project structure
 
-```bash
-git clone https://github.com/kushagragupta-23/contract-risk-redlining-intelligence
-cd contract-risk-redlining-intelligence
-pip install -r requirements.txt
-
-pytest                          # 26 tests, including the shipped model and its published scores
-python run.py                   # web dashboard at http://127.0.0.1:8002 (API docs at /docs)
-python -m ml.train_clause_model # retrain on CUAD (downloads 18 MB once, ~5 min on a CPU)
-```
-
-## API
+<details>
+<summary><b>API endpoints</b></summary>
 
 | Method | Endpoint | What it does |
 |---|---|---|
@@ -174,8 +175,10 @@ python -m ml.train_clause_model # retrain on CUAD (downloads 18 MB once, ~5 min 
 | `GET` | `/api/v1/playbook/profiles` | Negotiation postures: vendor balanced, buyer defensive, healthcare |
 | `POST` | `/api/v1/playbook/custom-rule` | Add a rule to the active playbook |
 | `GET` | `/api/v1/health` | Status |
+</details>
 
-## Project structure
+<details>
+<summary><b>Where the code lives</b></summary>
 
 ```
 ml/cuad_dataset.py              download CUAD (SHA-256 checked), split into paragraphs, label them
@@ -187,6 +190,7 @@ backend/engine/*                missing-clause scanner, exposure calculator, def
 results/cuad_clause_eval.md     full evaluation report
 tests/                          26 tests (CI on every push)
 ```
+</details>
 
 ## Built with
 
@@ -202,3 +206,11 @@ tests/                          26 tests (CI on every push)
 ## License
 
 MIT © [Kushagra Gupta](https://github.com/kushagragupta-23). CUAD v1 is © The Atticus Project, CC BY 4.0 (downloaded at training time; the trained weights are included).
+
+## More projects by Kushagra
+
+| Project | What it shows |
+|---|---|
+| [RAG assistant with access control](https://github.com/kushagragupta-23/rag-assistant-golden-dataset) | Hybrid search (BM25 + embeddings), Qdrant, a corrective agent, 10,570-question benchmark |
+| [Contract risk redlining](https://github.com/kushagragupta-23/contract-risk-redlining-intelligence) | Clause classifier trained on 510 lawyer-labelled contracts (CUAD), honest F1 vs rules |
+| [AML fraud sentinel](https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel) | Fraud models on 203,769 real Bitcoin transactions, time-based split, concept drift |
